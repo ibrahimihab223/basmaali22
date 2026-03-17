@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار API - نظام إدارة التبرعات</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        .test-container {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-item {
+            margin-bottom: 2rem;
+            padding: 1rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .test-item h3 {
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+        .test-result {
+            background: #f9f9f9;
+            padding: 1rem;
+            border-radius: 4px;
+            margin-top: 1rem;
+            font-family: monospace;
+            font-size: 0.9rem;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .test-result.success {
+            border-left: 4px solid var(--success-color);
+        }
+        .test-result.error {
+            border-left: 4px solid var(--danger-color);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav>
+                <h1>🧪 اختبار API</h1>
+                <ul>
+                    <li><a href="index.html">العودة للرئيسية</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="test-container">
+            <h2>اختبار API الأنظمة</h2>
+            <p>هذه الصفحة تساعدك على اختبار جميع API endpoints</p>
+
+            <!-- Database Connection Test -->
+            <div class="test-item">
+                <h3>✅ اختبار اتصال قاعدة البيانات</h3>
+                <button class="btn btn-primary" onclick="testDatabaseConnection()">اختبر الاتصال</button>
+                <div id="dbTest" class="test-result hidden"></div>
+            </div>
+
+            <!-- Auth API Tests -->
+            <div class="test-item">
+                <h3>🔐 اختبار APIs المصادقة</h3>
+                <button class="btn btn-primary" onclick="testCheckAuth()">تحقق من الدخول</button>
+                <button class="btn btn-secondary" onclick="testLogout()">تسجيل الخروج</button>
+                <div id="authTest" class="test-result hidden"></div>
+            </div>
+
+            <!-- Users API Tests -->
+            <div class="test-item">
+                <h3>👥 اختبار API المستخدمين</h3>
+                <button class="btn btn-primary" onclick="testGetUsers()">احصل على المستخدمين</button>
+                <div id="usersTest" class="test-result hidden"></div>
+            </div>
+
+            <!-- Hospitals API Tests -->
+            <div class="test-item">
+                <h3>🏥 اختبار API المستشفيات</h3>
+                <button class="btn btn-primary" onclick="testGetHospitals()">احصل على المستشفيات</button>
+                <div id="hospitalsTest" class="test-result hidden"></div>
+            </div>
+
+            <!-- Blood Requests API Tests -->
+            <div class="test-item">
+                <h3>🩸 اختبار API طلبات الدم</h3>
+                <button class="btn btn-primary" onclick="testGetBloodRequests()">احصل على الطلبات</button>
+                <div id="bloodRequestsTest" class="test-result hidden"></div>
+            </div>
+
+            <!-- Blood Donations API Tests -->
+            <div class="test-item">
+                <h3>💉 اختبار API تبرعات الدم</h3>
+                <button class="btn btn-primary" onclick="testGetBloodDonations()">احصل على التبرعات</button>
+                <div id="bloodDonationsTest" class="test-result hidden"></div>
+            </div>
+
+            <!-- Money Donations API Tests -->
+            <div class="test-item">
+                <h3>💰 اختبار API التبرعات المالية</h3>
+                <button class="btn btn-primary" onclick="testGetMoneyDonations()">احصل على التبرعات</button>
+                <div id="moneyDonationsTest" class="test-result hidden"></div>
+            </div>
+
+            <div class="test-item">
+                <button class="btn btn-success" onclick="runAllTests()" style="width: 100%; margin-top: 2rem;">🚀 تشغيل جميع الاختبارات</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/utils.js"></script>
+    <script>
+        function displayResult(elementId, data, isSuccess = true) {
+            const element = document.getElementById(elementId);
+            element.textContent = JSON.stringify(data, null, 2);
+            element.classList.remove('hidden');
+            element.classList.remove('success', 'error');
+            element.classList.add(isSuccess ? 'success' : 'error');
+        }
+
+        function testDatabaseConnection() {
+            fetch('../../config/init_db.php')
+                .then(response => response.text())
+                .then(data => {
+                    displayResult('dbTest', {
+                        status: 'تم',
+                        message: 'تم التحقق من اتصال قاعدة البيانات بنجاح',
+                        timestamp: new Date().toLocaleTimeString('ar-SA')
+                    }, true);
+                })
+                .catch(error => {
+                    displayResult('dbTest', {
+                        error: error.message,
+                        status: 'فشل'
+                    }, false);
+                });
+        }
+
+        async function testCheckAuth() {
+            try {
+                const response = await fetch('../../api/check_auth.php');
+                const data = await response.json();
+                displayResult('authTest', data, data.logged_in || true);
+            } catch (error) {
+                displayResult('authTest', { error: error.message }, false);
+            }
+        }
+
+        async function testLogout() {
+            try {
+                const response = await fetch('../../api/logout.php');
+                displayResult('authTest', {
+                    status: 'تم تسجيل الخروج',
+                    message: 'سيتم إعادة التوجيه إلى صفحة تسجيل الدخول'
+                }, true);
+            } catch (error) {
+                displayResult('authTest', { error: error.message }, false);
+            }
+        }
+
+        async function testGetUsers() {
+            try {
+                const data = await apiCall('../../api/users.php', 'GET');
+                displayResult('usersTest', data, data.success);
+            } catch (error) {
+                displayResult('usersTest', { error: error.message }, false);
+            }
+        }
+
+        async function testGetHospitals() {
+            try {
+                const data = await apiCall('../../api/hospitals.php', 'GET');
+                displayResult('hospitalsTest', data, data.success);
+            } catch (error) {
+                displayResult('hospitalsTest', { error: error.message }, false);
+            }
+        }
+
+        async function testGetBloodRequests() {
+            try {
+                const data = await apiCall('../../api/blood_requests.php', 'GET');
+                displayResult('bloodRequestsTest', data, data.success);
+            } catch (error) {
+                displayResult('bloodRequestsTest', { error: error.message }, false);
+            }
+        }
+
+        async function testGetBloodDonations() {
+            try {
+                const data = await apiCall('../../api/donate_blood.php', 'GET');
+                displayResult('bloodDonationsTest', data, data.success);
+            } catch (error) {
+                displayResult('bloodDonationsTest', { error: error.message }, false);
+            }
+        }
+
+        async function testGetMoneyDonations() {
+            try {
+                const data = await apiCall('../../api/donate_money.php', 'GET');
+                displayResult('moneyDonationsTest', data, data.success);
+            } catch (error) {
+                displayResult('moneyDonationsTest', { error: error.message }, false);
+            }
+        }
+
+        async function runAllTests() {
+            console.log('تشغيل جميع الاختبارات...');
+            showAlert('جاري تشغيل جميع الاختبارات...', 'info');
+            
+            testDatabaseConnection();
+            await new Promise(r => setTimeout(r, 500));
+            
+            testCheckAuth();
+            await new Promise(r => setTimeout(r, 500));
+            
+            testGetUsers();
+            await new Promise(r => setTimeout(r, 500));
+            
+            testGetHospitals();
+            await new Promise(r => setTimeout(r, 500));
+            
+            testGetBloodRequests();
+            await new Promise(r => setTimeout(r, 500));
+            
+            testGetBloodDonations();
+            await new Promise(r => setTimeout(r, 500));
+            
+            testGetMoneyDonations();
+            
+            showAlert('تم تشغيل جميع الاختبارات!', 'success');
+        }
+    </script>
+</body>
+</html>

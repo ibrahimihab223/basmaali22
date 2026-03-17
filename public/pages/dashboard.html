@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم - نظام إدارة التبرعات</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav>
+                <h1>🩸 نظام إدارة التبرعات</h1>
+                <ul>
+                    <li><span id="userName"></span></li>
+                    <li><a href="../../api/logout.php">تسجيل الخروج</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="dashboard">
+            <!-- Sidebar Menu -->
+            <aside class="sidebar">
+                <h3>القائمة</h3>
+                <nav>
+                    <ul>
+                        <li><a href="#" data-page="home" class="active">الرئيسية</a></li>
+                        <li><a href="#" data-page="donate-blood">تبرع بالدم</a></li>
+                        <li><a href="#" data-page="donate-money">تبرع بالمال</a></li>
+                        <li><a href="#" data-page="blood-requests">طلبات الدم</a></li>
+                        <li><a href="#" data-page="users">المستخدمون</a></li>
+                        <li><a href="#" data-page="hospitals">المستشفيات</a></li>
+                    </ul>
+                </nav>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="content">
+                <!-- Home Page -->
+                <div id="home" class="page">
+                    <h2>أهلا بك في نظام إدارة التبرعات</h2>
+                    <div class="grid">
+                        <div class="card">
+                            <h3>🩸 تبرع بالدم</h3>
+                            <p>ساهم في إنقاذ الأرواح من خلال التبرع بالدم</p>
+                            <button class="btn btn-primary" onclick="navigateTo('donate-blood')">تبرع الآن</button>
+                        </div>
+                        <div class="card">
+                            <h3>💰 تبرع بالمال</h3>
+                            <p>ساهم بدعم المؤسسات الخيرية والصحية</p>
+                            <button class="btn btn-primary" onclick="navigateTo('donate-money')">تبرع الآن</button>
+                        </div>
+                        <div class="card">
+                            <h3>🏥 طلبات الدم</h3>
+                            <p>اطلع على احتياجات المستشفيات من الدم</p>
+                            <button class="btn btn-primary" onclick="navigateTo('blood-requests')">عرض الطلبات</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Donate Blood Page -->
+                <div id="donate-blood" class="page hidden">
+                    <h2>تبرع بالدم</h2>
+                    <div class="form-container">
+                        <form id="donateBloodForm">
+                            <div class="form-group">
+                                <label for="hospital">اسم المستشفى</label>
+                                <select id="hospital" name="hospital" required>
+                                    <option value="">اختر المستشفى</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="blood_type">فصيلة الدم</label>
+                                <select id="blood_type" name="blood_type" required>
+                                    <option value="">اختر فصيلة الدم</option>
+                                    <option value="O+">O+</option>
+                                    <option value="O-">O-</option>
+                                    <option value="A+">A+</option>
+                                    <option value="A-">A-</option>
+                                    <option value="B+">B+</option>
+                                    <option value="B-">B-</option>
+                                    <option value="AB+">AB+</option>
+                                    <option value="AB-">AB-</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="donation_date">تاريخ التبرع</label>
+                                <input type="date" id="donation_date" name="donation_date" required>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-block">تبرع الآن</button>
+                        </form>
+                    </div>
+                    
+                    <h3 style="margin-top: 2rem;">سجل تبرعاتك</h3>
+                    <table class="table" id="bloodDonationsTable">
+                        <thead>
+                            <tr>
+                                <th>المستشفى</th>
+                                <th>فصيلة الدم</th>
+                                <th>التاريخ</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+
+                <!-- Donate Money Page -->
+                <div id="donate-money" class="page hidden">
+                    <h2>تبرع بالمال</h2>
+                    <div class="form-container">
+                        <form id="donateMoneyForm">
+                            <div class="form-group">
+                                <label for="charity">الجهة الخيرية</label>
+                                <input type="text" id="charity" name="charity" placeholder="اسم الجهة الخيرية" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="amount">المبلغ (ريال)</label>
+                                <input type="number" id="amount" name="amount" placeholder="المبلغ بالريال" min="1" step="0.01" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="donation_date_money">تاريخ التبرع</label>
+                                <input type="date" id="donation_date_money" name="donation_date" required>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-block">تبرع الآن</button>
+                        </form>
+                    </div>
+
+                    <h3 style="margin-top: 2rem;">سجل تبرعاتك المالية</h3>
+                    <table class="table" id="moneyDonationsTable">
+                        <thead>
+                            <tr>
+                                <th>الجهة الخيرية</th>
+                                <th>المبلغ</th>
+                                <th>التاريخ</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+
+                <!-- Blood Requests Page -->
+                <div id="blood-requests" class="page hidden">
+                    <h2>طلبات الدم</h2>
+                    <p>الطلبات المتوفرة الآن:</p>
+                    <table class="table" id="bloodRequestsTable">
+                        <thead>
+                            <tr>
+                                <th>المستشفى</th>
+                                <th>فصيلة الدم</th>
+                                <th>اسم المريض</th>
+                                <th>الحالة</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+
+                    <h3 style="margin-top: 2rem;">إضافة طلب جديد</h3>
+                    <div class="form-container">
+                        <form id="bloodRequestForm">
+                            <div class="form-group">
+                                <label for="req_hospital">المستشفى</label>
+                                <input type="text" id="req_hospital" name="hospital" placeholder="اسم المستشفى" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="req_blood_type">فصيلة الدم</label>
+                                <select id="req_blood_type" name="blood_type" required>
+                                    <option value="">اختر فصيلة الدم</option>
+                                    <option value="O+">O+</option>
+                                    <option value="O-">O-</option>
+                                    <option value="A+">A+</option>
+                                    <option value="A-">A-</option>
+                                    <option value="B+">B+</option>
+                                    <option value="B-">B-</option>
+                                    <option value="AB+">AB+</option>
+                                    <option value="AB-">AB-</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="patient">اسم المريض</label>
+                                <input type="text" id="patient" name="patient" placeholder="اسم المريض" required>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-block">إضافة الطلب</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Users Page -->
+                <div id="users" class="page hidden">
+                    <h2>المستخدمون</h2>
+                    <table class="table" id="usersTable">
+                        <thead>
+                            <tr>
+                                <th>الاسم</th>
+                                <th>البريد الإلكتروني</th>
+                                <th>الهاتف</th>
+                                <th>فصيلة الدم</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+
+                <!-- Hospitals Page -->
+                <div id="hospitals" class="page hidden">
+                    <h2>المستشفيات</h2>
+                    
+                    <h3 style="margin-bottom: 1rem;">إضافة مستشفى جديدة</h3>
+                    <div class="form-container">
+                        <form id="hospitalForm">
+                            <div class="form-group">
+                                <label for="hosp_name">اسم المستشفى</label>
+                                <input type="text" id="hosp_name" name="name" placeholder="اسم المستشفى" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="hosp_location">الموقع</label>
+                                <input type="text" id="hosp_location" name="location" placeholder="الموقع / العنوان" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="hosp_phone">رقم الهاتف</label>
+                                <input type="text" id="hosp_phone" name="phone" placeholder="رقم الهاتف" required>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-block">إضافة المستشفى</button>
+                        </form>
+                    </div>
+
+                    <h3 style="margin-top: 2rem;">المستشفيات المسجلة</h3>
+                    <table class="table" id="hospitalsTable">
+                        <thead>
+                            <tr>
+                                <th>الاسم</th>
+                                <th>الموقع</th>
+                                <th>الهاتف</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="../js/utils.js"></script>
+    <script src="../js/dashboard.js"></script>
+</body>
+</html>
